@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicketHub | Modern Support Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="theme-toggle">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-ticket-alt"></i>
+            <span>TicketHub</span>
+        </div>
+        <div class="nav-links">
+            <button onclick="showSection('home')" class="nav-btn">
+                <i class="fas fa-home"></i> Home
+            </button>
+            <button onclick="showSection('create')" class="nav-btn">
+                <i class="fas fa-plus-circle"></i> Create
+            </button>
+            <button onclick="showSection('tickets')" class="nav-btn">
+                <i class="fas fa-list"></i> Tickets
+            </button>
+            <button onclick="showSection('agent')" class="nav-btn">
+                <i class="fas fa-user-tie"></i> Agent
+            </button>
+            <button onclick="showSection('reports')" class="nav-btn">
+                <i class="fas fa-chart-line"></i> Reports
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Home Section -->
+        <div id="home" class="section">
+            <div class="hero">
+                <h1>Welcome to TicketHub</h1>
+                <p>Modern support ticketing system for seamless customer service</p>
+            </div>
+            <div class="cards-grid">
+                <div class="card" onclick="showSection('create')">
+                    <div class="card-icon">📝</div>
+                    <h3>Create Ticket</h3>
+                    <p>Submit a new support request</p>
+                    <span class="card-link">Get Started →</span>
+                </div>
+                <div class="card" onclick="showSection('tickets')">
+                    <div class="card-icon">📋</div>
+                    <h3>View Tickets</h3>
+                    <p>Track your existing tickets</p>
+                    <span class="card-link">View All →</span>
+                </div>
+                <div class="card" onclick="showSection('agent')">
+                    <div class="card-icon">🛠️</div>
+                    <h3>Assign Ticket</h3>
+                    <p>Manage and resolve tickets</p>
+                    <span class="card-link">Go to Panel →</span>
+                </div>
+                <div class="card" onclick="showSection('reports')">
+                    <div class="card-icon">📊</div>
+                    <h3>Reports</h3>
+                    <p>View ticket statistics</p>
+                    <span class="card-link">View Stats →</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Ticket Section -->
+        <div id="create" class="section hidden">
+            <div class="section-header">
+                <i class="fas fa-plus-circle"></i>
+                <h2>Create New Ticket</h2>
+            </div>
+            <form id="createForm">
+                <div class="form-group">
+                    <label><i class="fas fa-heading"></i> Title</label>
+                    <input type="text" id="title" placeholder="Enter ticket title" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> Description</label>
+                    <textarea id="description" placeholder="Describe your issue in detail" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-flag"></i> Priority</label>
+                    <select id="priority">
+                        <option value="low">🟢 Low Priority</option>
+                        <option value="medium" selected>🟡 Medium Priority</option>
+                        <option value="high">🔴 High Priority</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-paper-plane"></i> Submit Ticket
+                </button>
+            </form>
+            <div id="createMessage"></div>
+        </div>
+
+        <!-- Tickets Section -->
+        <div id="tickets" class="section hidden">
+            <div class="section-header">
+                <i class="fas fa-list"></i>
+                <h2>All Tickets</h2>
+                <button onclick="loadTickets()" class="btn-refresh">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div id="ticketsList"></div>
+        </div>
+
+        <!-- Agent Panel Section -->
+        <div id="agent" class="section hidden">
+            <div class="section-header">
+                <i class="fas fa-user-tie"></i>
+                <h2>Agent Panel</h2>
+                <button onclick="loadAgentTickets()" class="btn-refresh">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div id="agentMessage"></div>
+
+            <div class="agent-actions">
+                <div class="action-card">
+                    <h3><i class="fas fa-user-check"></i> Assign Ticket</h3>
+                    <div class="action-form">
+                        <input type="number" id="assignTicketId" placeholder="Ticket ID">
+                        <input type="email" id="agentEmail" placeholder="Agent Email">
+                        <button onclick="assignTicket()" class="btn-action">Assign</button>
+                    </div>
+                </div>
+
+                <div class="action-card">
+                    <h3><i class="fas fa-reply"></i> Respond to Ticket</h3>
+                    <div class="action-form">
+                        <input type="number" id="responseTicketId" placeholder="Ticket ID">
+                        <input type="email" id="responseAgentEmail" placeholder="Agent Email">
+                        <textarea id="responseMessage" placeholder="Your response"></textarea>
+                        <button onclick="respondToTicket()" class="btn-action">Send Response</button>
+                    </div>
+                </div>
+
+                <div class="action-card">
+                    <h3><i class="fas fa-check-circle"></i> Resolve Ticket</h3>
+                    <div class="action-form">
+                        <input type="number" id="resolveTicketId" placeholder="Ticket ID">
+                        <button onclick="resolveTicket()" class="btn-action">Mark as Resolved</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="tickets-title"><i class="fas fa-tickets"></i> All Tickets</h3>
+            <div id="agentTicketsList"></div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports" class="section hidden">
+            <div class="section-header">
+                <i class="fas fa-chart-line"></i>
+                <h2>Reports & Statistics</h2>
+                <button onclick="loadReports()" class="btn-refresh">
+                    <i class="fas fa-chart-bar"></i> Load Reports
+                </button>
+            </div>
+            <div id="reportsList"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Theme Toggle
+        const themeToggle = document.querySelector('.theme-toggle');
+        const body = document.body;
+        
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark');
+            themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark');
+            if (body.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        });
+    </script>
+</body>
+</html>

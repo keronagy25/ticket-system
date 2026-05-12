@@ -1,0 +1,131 @@
+version: '3.8'
+
+services:
+  ticket-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ticketdb
+    volumes:
+      - ticket-db-prod-data:/var/lib/postgresql/data
+    restart: always
+
+  support-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: supportdb
+    volumes:
+      - support-db-prod-data:/var/lib/postgresql/data
+    restart: always
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    restart: always
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    restart: always
+
+  ticket-service:
+    build:
+      context: ../services/ticket-service
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@ticket-db:5432/ticketdb
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      - ticket-db
+      - kafka
+    restart: always
+    deploy:
+      replicas: 2
+
+  support-service:
+    build:
+      context: ../services/support-service
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@support-db:5432/supportdb
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      - support-db
+      - kafka
+    restart: always
+    deploy:
+      replicas: 2
+
+  reporting-service:
+    build:
+      context: ../services/reporting-service
+      dockerfile: Dockerfile
+    ports:
+      - "8003:8003"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@ticket-db:5432/ticketdb
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      - ticket-db
+      - kafka
+    restart: always
+
+  notification-service:
+    build:
+      context: ../services/notification-service
+      dockerfile: Dockerfile
+    ports:
+      - "8004:8004"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      - kafka
+    restart: always
+
+  frontend:
+    build:
+      context: ../services/frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - ticket-service
+      - support-service
+      - reporting-service
+    restart: always
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    restart: always
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana-prod-data:/var/lib/grafana
+    restart: always
+
+volumes:
+  ticket-db-prod-data:
+  support-db-prod-data:
+  grafana-prod-data:
